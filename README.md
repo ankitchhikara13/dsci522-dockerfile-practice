@@ -1,28 +1,56 @@
-# DSCI 522 Dockerfile Practice
+# DSCI 522 Individual Assignment 2
 
-This repository contains my DSCI 522 Individual Assignment 2 project. It uses `uv` to manage a small Python environment
-with exact dependency versions recorded in `pyproject.toml` and `uv.lock`.
-Python 3.14 is pinned in `.python-version`, and the dependencies are
-`cowsay==6.1` and `numpy==2.5.5`.
+This project is part of DSCI 522: Data Science Workflows. It provides hands-on
+practice for Milestone 2 by building a Docker image for a small Python project
+and publishing it to Docker Hub with GitHub Actions.
 
-The Dockerfile installs the locked environment. GitHub Actions is configured
-to publish the image to Docker Hub.
+## Project environment
+
+- Python version: 3.14, pinned in `.python-version`
+- Dependency manager: `uv`
+- Dependencies, pinned to exact versions in `pyproject.toml` and `uv.lock`:
+  - `cowsay==6.1`
+  - `numpy==2.5.5`
+
+The `Dockerfile` installs the Python environment from the committed lock file.
+The `.venv/` directory is excluded from Git.
 
 ## Build and test locally
 
+With Docker Desktop running, build the image from the repository root:
+
 ```sh
 docker build --tag dsci522-test .
+```
+
+Run a container to verify both dependencies are available:
+
+```sh
 docker run --rm dsci522-test uv run python -c \
   "import cowsay, numpy; cowsay.cow(f'numpy says 1 + 2 + 3 = {numpy.sum([1, 2, 3])}')"
 ```
 
 ## Publish to Docker Hub
 
-Create a Docker Hub access token with Read & Write permissions. In this GitHub
-repository, add repository Actions secrets named `DOCKER_USERNAME` (your
-lowercase Docker Hub username) and `DOCKER_PASSWORD` (the access token). Push
-the Dockerfile, `uv.lock`, and workflow to GitHub; then run **Publish image to
-Docker Hub** from the Actions tab if it does not start automatically.
+The GitHub Actions workflow at
+`.github/workflows/publish-dockerhub.yml` builds the image and publishes the
+`latest` and `sha-<7-character-commit-id>` tags.
 
-The workflow publishes `latest` and `sha-<7-character-commit-id>` tags to
-`<your-dockerhub-username>/dsci522-dockerfile-practice`.
+To configure publishing, add these repository secrets in GitHub under
+**Settings → Secrets and variables → Actions**:
+
+- `DOCKER_USERNAME`: your lowercase Docker Hub username
+- `DOCKER_PASSWORD`: a Docker Hub access token with Read & Write permissions
+
+The workflow runs when a push changes the `Dockerfile`, a lock file, or the
+workflow itself. It can also be started manually from the repository's
+**Actions** tab. The Docker Hub repository is created on the first successful
+push; make sure it is public.
+
+## Repository links
+
+- GitHub: https://github.com/ankitchhikara13/dsci522-dockerfile-practice
+- Docker Hub image: `https://hub.docker.com/r/<your-dockerhub-username>/dsci522-dockerfile-practice`
+
+Replace `<your-dockerhub-username>` with your Docker Hub username before
+committing this README.
