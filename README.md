@@ -30,7 +30,7 @@ docker run --rm dsci522-test uv run python -c \
   "import cowsay, numpy; cowsay.cow(f'numpy says 1 + 2 + 3 = {numpy.sum([1, 2, 3])}')"
 ```
 
-## Publish to Docker Hub
+## Publish to Docker Hub  
 
 The GitHub Actions workflow at
 `.github/workflows/publish-dockerhub.yml` builds the image and publishes the
